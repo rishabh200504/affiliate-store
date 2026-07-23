@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Discover handpicked affiliate products curated just for you. Click any product to visit the seller." />
+  <title>Akansha Products — Curated Affiliate Collection</title>
+  <link rel="icon" href="/images/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <!-- ─── Navbar ──────────────────────────────────────────────────────────── -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <a href="/" class="nav-brand" aria-label="Akansha Products Home">
+      <img src="/images/logo.png" alt="Akansha Products Logo" class="brand-logo-img" />
+      <span class="brand-name">Akansha Products</span>
+    </a>
+    <div class="nav-right">
+      <span class="nav-badge">Curated Picks</span>
+    </div>
+  </nav>
+
+  <!-- ─── Hero Section ────────────────────────────────────────────────────── -->
+  <section class="hero" aria-labelledby="heroHeading">
+    <div class="hero-tag">
+      <span>✨</span> Handpicked for You
+    </div>
+    <h1 id="heroHeading">
+      Discover Products<br />
+      You'll <span>Actually Love</span>
+    </h1>
+    <p>
+      Every product is hand-selected and linked directly to the seller.
+      Click any card to check it out — zero middlemen.
+    </p>
+
+    <!-- Search -->
+    <div class="search-wrapper" role="search">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Search products…"
+        aria-label="Search products"
+        autocomplete="off"
+      />
+    </div>
+  </section>
+
+  <!-- ─── Stats Bar ────────────────────────────────────────────────────────── -->
+  <div class="stats-bar" aria-label="Store statistics">
+    <div class="stat-item">
+      <span class="stat-value" id="totalProducts">—</span>
+      <span class="stat-label">Products</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">100%</span>
+      <span class="stat-label">Verified</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">Free</span>
+      <span class="stat-label">To Browse</span>
+    </div>
+  </div>
+
+  <!-- ─── Main Content ──────────────────────────────────────────────────────── -->
+  <main>
+    <div class="section-header">
+      <h2 class="section-title">All Products</h2>
+      <span class="section-count" id="productCount">Loading…</span>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingState" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading products…</p>
+    </div>
+
+    <!-- Product Grid -->
+    <div
+      id="productGrid"
+      role="list"
+      aria-label="Product listings"
+    ></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" role="status" aria-live="polite">
+      <div class="empty-icon" aria-hidden="true">🛒</div>
+      <h3>No Products Yet</h3>
+      <p>Check back soon — new picks are on the way!</p>
+    </div>
+  </main>
+
+  <!-- ─── Footer ───────────────────────────────────────────────────────────── -->
+  <footer>
+    <p>© 2026 Akansha Products — Powered by <a href="/admin" rel="noopener">Admin Panel</a></p>
+  </footer>
+
+  <!-- ─── Toast ────────────────────────────────────────────────────────────── -->
+  <div id="toast" role="alert" aria-live="assertive"></div>
+
+  <script src="/js/store.js"></script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Dashboard — Akansha Products</title>
+  <link rel="icon" href="/images/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+
+  <!-- ─── Login Screen ────────────────────────────────────────────────────── -->
+  <div id="loginScreen" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-card">
+      <img src="/images/logo.png" alt="Akansha Logo" class="login-logo-img" />
+      <h1 id="loginTitle">Akansha Admin</h1>
+      <p>Enter password to manage products</p>
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="Enter admin password"
+            autocomplete="current-password"
+            required
+            autofocus
+          />
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn">
+          🔓 Enter Dashboard
+        </button>
+        <div id="loginError" class="login-error" role="alert"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ─── Admin Application ────────────────────────────────────────────────── -->
+  <div id="adminApp" style="display:none;">
+
+    <!-- Top Bar -->
+    <header class="topbar" role="banner">
+      <div class="topbar-brand">
+        <img src="/images/logo.png" alt="Akansha Logo" class="brand-logo-img" />
+        <div class="brand-text">
+          <span class="brand-name">Akansha Products</span>
+          <span class="brand-role">Admin Dashboard</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a href="/" class="view-store-btn" target="_blank" rel="noopener" aria-label="View public storefront">
+          🛍️ View Store
+        </a>
+        <button id="logoutBtn" class="btn-logout" aria-label="Logout">
+          🚪 Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="admin-layout">
+
+      <!-- ── Left Column: Upload Form ──────────────────────────────────────── -->
+      <aside>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="icon" aria-hidden="true">📦</div>
+              <h2 id="formTitle">➕ Add New Product</h2>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form id="uploadForm" enctype="multipart/form-data" novalidate>
+
+              <div class="form-group">
+                <label for="productTitle">Product Title *</label>
+                <input
+                  type="text"
+                  id="productTitle"
+                  name="title"
+                  placeholder="e.g. Sony WH-1000XM5 Headphones"
+                  required
+                  maxlength="200"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="affiliateLink">Affiliate URL *</label>
+                <input
+                  type="url"
+                  id="affiliateLink"
+                  name="affiliateLink"
+                  placeholder="https://amazon.com/dp/..."
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Product Image *</label>
+                <div class="upload-zone" id="uploadZone" role="button" aria-label="Upload product image">
+                  <input
+                    type="file"
+                    id="productImage"
+                    name="image"
+                    accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                    aria-label="Choose product image"
+                  />
+                  <div class="zone-icon" aria-hidden="true">🖼️</div>
+                  <p class="zone-text">Click or drag an image here</p>
+                  <p class="zone-hint">JPG, PNG, GIF, WEBP — Max 5 MB</p>
+                </div>
+                <img id="imagePreview" src="" alt="Image preview" />
+              </div>
+
+              <button type="submit" class="btn btn-primary" id="submitBtn">
+                🚀 Publish Product
+              </button>
+
+              <button
+                type="button"
+                class="btn"
+                id="cancelEdit"
+                style="display:none; width:100%; margin-top:0.6rem;
+                       background:rgba(255,255,255,0.05); color:var(--text-secondary);
+                       border:1px solid var(--border);"
+              >
+                ✕ Cancel Edit
+              </button>
+
+              <div id="formAlert" class="form-alert" role="alert"></div>
+            </form>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ── Right Column: Products Table ──────────────────────────────────── -->
+      <section aria-labelledby="productsTableTitle">
+
+        <!-- Stats Row -->
+        <div class="stats-row" role="group" aria-label="Dashboard statistics">
+          <div class="stat-card">
+            <div class="stat-icon purple" aria-hidden="true">📦</div>
+            <div class="stat-info">
+              <div class="value" id="statTotal">—</div>
+              <div class="label">Total Products</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green" aria-hidden="true">✅</div>
+            <div class="stat-info">
+              <div class="value">Live</div>
+              <div class="label">Store Status</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon amber" aria-hidden="true">🔗</div>
+            <div class="stat-info">
+              <div class="value">Active</div>
+              <div class="label">Affiliate Links</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="icon" aria-hidden="true">📋</div>
+              <h2 id="productsTableTitle">All Products</h2>
+            </div>
+          </div>
+          <div class="panel-body" style="padding:0;">
+            <div class="table-wrap">
+              <table aria-label="Products management table">
+                <thead>
+                  <tr>
+                    <th scope="col">Image</th>
+                    <th scope="col">Title</th>
+                    <th scope="col">Affiliate Link</th>
+                    <th scope="col">Added</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+
+              <!-- Empty Table State -->
+              <div id="tableEmpty" class="table-empty" role="status">
+                <div class="empty-icon" aria-hidden="true">📭</div>
+                <p>No products yet. Add your first one!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div><!-- /.admin-layout -->
+  </div><!-- /#adminApp -->
+
+  <!-- ─── Toast ────────────────────────────────────────────────────────────── -->
+  <div id="toast" role="alert" aria-live="assertive"></div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>
