@@ -2,14 +2,13 @@ const mongoose = require('mongoose');
 
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGO_URI, {
-      serverSelectionTimeoutMS: 5000, // 5-second timeout
+    const uri = process.env.MONGO_URI || 'mongodb://localhost:27017/affiliatestore';
+    const conn = await mongoose.connect(uri, {
+      serverSelectionTimeoutMS: 10000,
     });
     console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
-    console.error(`⚠️  MongoDB not reachable: ${error.message}`);
-    console.warn('   Server will still run — start MongoDB to enable product features.');
-    // Do NOT exit. The HTTP server continues to serve the frontend.
+    console.error(`❌ MongoDB Connection Error: ${error.message}`);
   }
 };
 
