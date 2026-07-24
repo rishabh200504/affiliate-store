@@ -4,25 +4,34 @@ const path = require('path');
 const fs = require('fs');
 const Product = require('../models/Product');
 const adminAuth = require('../middleware/auth');
+const { isCloudinaryConfigured, cloudinaryStorage, deleteImage } = require('../config/cloudinary');
 
 const router = express.Router();
 
 // ─── Multer Storage Configuration ────────────────────────────────────────────
-const uploadsDir = path.join(__dirname, '..', 'uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
+let storage;
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, uploadsDir);
-  },
-  filename: (_req, file, cb) => {
-    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    const ext = path.extname(file.originalname);
-    cb(null, `product-${uniqueSuffix}${ext}`);
-  },
-});
+if (isCloudinaryConfigured) {
+  console.log('☁️ Using Cloudinary for product image storage');
+  storage = cloudinaryStorage;
+} else {
+  console.log('📁 Cloudinary credentials not found in .env — falling back to local disk storage (/uploads)');
+  const uploadsDir = path.join(__dirname, '..', 'uploads');
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+
+  storage = multer.diskStorage({
+    destination: (_req, _file, cb) => {
+      cb(null, uploadsDir);
+    },
+    filename: (_req, file, cb) => {
+      const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+      const ext = path.extname(file.originalname);
+      cb(null, `product-${uniqueSuffix}${ext}`);
+    },
+  });
+}
 
 const fileFilter = (_req, file, cb) => {
   const allowed = /jpeg|jpg|png|gif|webp/;
@@ -93,8 +102,8 @@ router.post('/', adminAuth, upload.single('image'), async (req, res) => {
         .json({ success: false, message: 'Title and affiliate link are required.' });
     }
 
-    // Build the public URL for the uploaded image
-    const imageUrl = `/uploads/${req.file.filename}`;
+    // Build image URL (Cloudinary secure_url/path or local uploads path)
+    const imageUrl = req.file.path || req.file.secure_url || `/uploads/${req.file.filename}`;
 
     const product = await Product.create({ title, imageUrl, affiliateLink });
 
@@ -110,7 +119,7 @@ router.post('/', adminAuth, upload.single('image'), async (req, res) => {
 
 /**
  * DELETE /api/products/:id
- * Deletes a product and its associated image file. (Admin only)
+ * Deletes a product and its associated image file (Cloudinary or local disk). (Admin only)
  */
 router.delete('/:id', adminAuth, async (req, res) => {
   try {
@@ -120,11 +129,8 @@ router.delete('/:id', adminAuth, async (req, res) => {
       return res.status(404).json({ success: false, message: 'Product not found.' });
     }
 
-    // Remove the image file from disk
-    const imagePath = path.join(__dirname, '..', product.imageUrl);
-    if (fs.existsSync(imagePath)) {
-      fs.unlinkSync(imagePath);
-    }
+    // Clean up image (Cloudinary or local disk)
+    await deleteImage(product.imageUrl);
 
     await product.deleteOne();
 
@@ -150,10 +156,9 @@ router.put('/:id', adminAuth, upload.single('image'), async (req, res) => {
     if (affiliateLink) product.affiliateLink = affiliateLink;
 
     if (req.file) {
-      // Delete old image
-      const oldPath = path.join(__dirname, '..', product.imageUrl);
-      if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
-      product.imageUrl = `/uploads/${req.file.filename}`;
+      // Delete old image from Cloudinary or local disk
+      await deleteImage(product.imageUrl);
+      product.imageUrl = req.file.path || req.file.secure_url || `/uploads/${req.file.filename}`;
     }
 
     await product.save();
@@ -164,3 +169,4 @@ router.put('/:id', adminAuth, upload.single('image'), async (req, res) => {
 });
 
 module.exports = router;
+
